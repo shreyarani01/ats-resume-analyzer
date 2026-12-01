@@ -217,6 +217,9 @@ def render() -> None:
     except requests.RequestException as exc:
         _show_backend_error(exc)
         return
+    except ValueError as exc:
+        st.error(str(exc))
+        return
 
     st.session_state["scorer_analysis"] = analysis
     st.success("✅ Analysis complete!")

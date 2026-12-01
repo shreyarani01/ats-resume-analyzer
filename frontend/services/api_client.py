@@ -50,7 +50,16 @@ def analyze_resume(
         timeout=180,
     )
     response.raise_for_status()
-    return response.json()
+    analysis = response.json()
+    required_fields = {"ATS_score", "component_scores", "skills", "detailed_feedback"}
+    missing_fields = required_fields.difference(analysis)
+    if missing_fields:
+        raise ValueError(
+            "The configured analysis backend returned extracted resume text but not "
+            "the analysis results. Redeploy the backend from this project and verify "
+            "BACKEND_URL points to that service."
+        )
+    return analysis
 
 
 def get_history(access_token: str) -> List[Dict[str, Any]]:
