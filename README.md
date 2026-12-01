@@ -1,4 +1,3 @@
-<img width="1440" height="900" alt="Screenshot 2026-12-01 at 11 49 02 PM" src="https://github.com/user-attachments/assets/5ba104ed-c67c-45e4-a1cd-ff10f1262502" />
 # ATS Resume Analyzer & Scorer
 
 An intelligent Applicant Tracking System (ATS) that evaluates resumes against job descriptions. Built with FastAPI and Streamlit, the system analyzes skill compatibility, keyword density, formatting, and overall relevance using Groq API and fine-tuned models.
