@@ -10,6 +10,7 @@ httpx
 numpy
 groq
 rapidfuzz
+weasyprint>=60
 PyPDF2
 
 # spaCy & small model

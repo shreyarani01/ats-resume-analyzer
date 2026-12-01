@@ -1,1 +1,7 @@
 libmagic1
+libffi-dev
+libharfbuzz0b
+libpango-1.0-0
+libpangocairo-1.0-0
+libpangoft2-1.0-0
+shared-mime-info

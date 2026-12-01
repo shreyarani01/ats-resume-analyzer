@@ -1,6 +1,7 @@
 import logging
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Body, File, Form, HTTPException, Request, UploadFile, status
+from fastapi.responses import Response
 
 from backend.services.resume_parser import (
     FileParsingError,
@@ -11,6 +12,34 @@ from backend.services.resume_parser import (
 logger = logging.getLogger("ats_resume_scorer")
 
 router = APIRouter(prefix="/api/v1", tags=["resume"])
+
+
+@router.post("/generate-pdf")
+async def generate_pdf_endpoint(analysis_data: dict = Body(...)):
+    """Render the completed analysis as a downloadable PDF report."""
+    if "ATS_score" not in analysis_data and "ats_score" not in analysis_data:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Analysis results are missing an ATS score.",
+        )
+
+    try:
+        from backend.services.pdf_export import generate_combined_pdf
+        from backend.services.report_generator import generate_html_reports
+
+        html_reports = generate_html_reports(analysis_data)
+        pdf_bytes = generate_combined_pdf(html_reports)
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={"Content-Disposition": 'attachment; filename="ats_resume_report.pdf"'},
+        )
+    except Exception as err:
+        logger.exception("PDF report generation failed")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Could not generate PDF report: {err}",
+        ) from err
 
 
 @router.post("/analyze-resume")
