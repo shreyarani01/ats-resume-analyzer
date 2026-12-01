@@ -16,6 +16,12 @@ An intelligent Applicant Tracking System (ATS) that evaluates resumes against jo
 - **AI / NLP:** Groq API, Sentence Transformers, PyTorch
 - **Database:** Supabase
 
+# ATS Resume Analyzer
+
+🚀 **Live Demo:** [Try ATS Resume Analyzer](https://ats-resume-analyzer-krq26dappubnp3sbcbnnwu.streamlit.app/)
+
+An AI-powered ATS Resume Analyzer that evaluates resumes, analyzes keyword compatibility with job descriptions, and provides actionable feedback to improve ATS readiness.
+
 ## Demo 
 
 <img width="1440" height="900" alt="demo1" src="https://github.com/user-attachments/assets/bda329f1-1a9d-46a8-84a8-abc79038b9a9" />
