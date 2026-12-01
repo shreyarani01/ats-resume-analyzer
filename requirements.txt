@@ -9,6 +9,7 @@ requests
 httpx
 numpy
 groq
+rapidfuzz
 PyPDF2
 
 # spaCy & small model
