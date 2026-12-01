@@ -7,6 +7,7 @@ pypdf
 pandas
 requests
 httpx
+PyPDF2
 
 # spaCy & small model
 spacy>=3.7.0
