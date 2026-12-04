@@ -1,3 +1,5 @@
+import logging
+import re
 from typing import Any, Dict, List
 import numpy as np
 import spacy
@@ -5,17 +7,29 @@ import spacy
 from backend.utils.matching import fuzzy_match_keywords, normalize_skill
 from rapidfuzz import fuzz
 
+logger = logging.getLogger("ats_resume_scorer")
+
 
 def calculate_semantic_similarity(
     resume_text: str, jd_text: str, embedder: Any
 ) -> float:
-    resume_emb = embedder.encode(resume_text[:5000], convert_to_numpy=True)
-    jd_emb     = embedder.encode(jd_text[:5000], convert_to_numpy=True)
+    try:
+        resume_emb = embedder.encode(resume_text[:5000], convert_to_numpy=True)
+        jd_emb     = embedder.encode(jd_text[:5000], convert_to_numpy=True)
 
-    similarity = np.dot(resume_emb, jd_emb) / (
-        np.linalg.norm(resume_emb) * np.linalg.norm(jd_emb)
-    )
-    return float(np.clip(similarity, 0.0, 1.0))
+        similarity = np.dot(resume_emb, jd_emb) / (
+            np.linalg.norm(resume_emb) * np.linalg.norm(jd_emb)
+        )
+        return float(np.clip(similarity, 0.0, 1.0))
+    except Exception as exc:
+        # Keep JD scoring available when the hosted embedding service is
+        # unavailable. Keyword matching still runs separately in this module.
+        logger.warning("Semantic embedding failed; using token overlap: %s", exc)
+        resume_terms = set(re.findall(r"\b[\w+#.]+\b", resume_text.lower()))
+        jd_terms = set(re.findall(r"\b[\w+#.]+\b", jd_text.lower()))
+        if not resume_terms or not jd_terms:
+            return 0.0
+        return len(resume_terms & jd_terms) / len(resume_terms | jd_terms)
 
 
 def identify_matched_keywords(

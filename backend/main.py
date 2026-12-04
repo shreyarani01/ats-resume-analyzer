@@ -89,14 +89,26 @@ class HuggingFaceEmbedder:
             response.raise_for_status()
             data = response.json()
 
-        arr = np.array(data)
+        arr = np.asarray(data, dtype=np.float32)
+
+        # The feature-extraction API may return token vectors shaped as
+        # (batch, tokens, dimensions), rather than one sentence vector. Pool
+        # tokens so comparing texts of different lengths remains well-defined.
+        if arr.ndim == 3:
+            arr = arr.mean(axis=1)
+        elif is_single and arr.ndim == 2:
+            # A single input may be returned as either (1, dimensions) or
+            # (tokens, dimensions), depending on the inference endpoint.
+            arr = arr[0] if arr.shape[0] == 1 else arr.mean(axis=0)
+
+        if normalize_embeddings:
+            norm = np.linalg.norm(arr, axis=-1, keepdims=True)
+            norm = np.where(norm == 0, 1.0, norm)
+            arr = arr / norm
+
         if convert_to_numpy:
-            if normalize_embeddings:
-                norm = np.linalg.norm(arr, axis=-1, keepdims=True)
-                norm[norm == 0] = 1e-12
-                arr = arr / norm
-            return arr[0] if is_single else arr
-        return data
+            return arr
+        return arr.tolist()
 
 
 @asynccontextmanager
