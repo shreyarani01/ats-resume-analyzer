@@ -151,6 +151,7 @@ app = FastAPI(
     lifespan=lifespan,
     docs_url="/docs",
     redoc_url="/redoc",
+    telemetry={"tracing": False, "metrics": False, "logs": False},
 )
 
 # Fix CORS Settings for Browser Fetch Requests
