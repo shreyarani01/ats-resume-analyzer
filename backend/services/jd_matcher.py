@@ -9,8 +9,8 @@ from rapidfuzz import fuzz
 def calculate_semantic_similarity(
     resume_text: str, jd_text: str, embedder: Any
 ) -> float:
-    resume_emb = embedder.encode(resume_text[:5000], convert_to_tensor=False)
-    jd_emb     = embedder.encode(jd_text[:5000], convert_to_tensor=False)
+    resume_emb = embedder.encode(resume_text[:5000], convert_to_numpy=True)
+    jd_emb     = embedder.encode(jd_text[:5000], convert_to_numpy=True)
 
     similarity = np.dot(resume_emb, jd_emb) / (
         np.linalg.norm(resume_emb) * np.linalg.norm(jd_emb)
